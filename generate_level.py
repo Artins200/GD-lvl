@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """
-MONOLITH v4 - High-Detail Monochrome Industrial Geometry Dash Level Generator
+MONOLITH v5 - Dark Modern Glow Geometry Dash Level Generator
 
-Directly recreates the aesthetic of the reference image with ~8,000+ clean,
-structured, purposeful objects (zero garbage, zero blocking deco hitboxes):
-- Massive framed monochrome industrial bays with corner pillars
-- Deep dark-charcoal recessed interiors with varied pixel patchwork
-- Iconic paired glowing white square "eyes" with concentric bezels & bloom
-- Horizontal steel girder/truss bands with X-bracing across the bays
-- Dramatic vertical additive white spotlight beam cutting through the corridor
-- Razor-sharp 3-layer neon borders (ID 503/505 with blending=1)
-- Huge multi-layered monochrome sawblades framing every bay
-- Crisp black spikes with thick white outlines & fair ~3.5-block flight gap
-- Dedicated 3D isometric monolith section (100% non-solid ID 211 extrusion)
-- Natural creator build order (Layout -> Structure/Pillars -> Eyes/Girders ->
-  3D Extrusion -> Neon Glow/Spotlights -> Saws/Background -> Pulses)
+Faithfully adapts the modern glow featured style from the user's reference
+(`im.png`) into a sleek DARK monochrome/obsidian palette:
+- Asymmetric hanging ceiling & rising floor structures (wide open flight path!)
+- Horizontal split block design:
+  * Glossy upper band with diagonal specular sheen stripes
+  * Glowing silver-white edge band facing the corridor
+  * Strip of triangular recessed cutout windows
+  * Tiny glowing white corner dot accents
+- Crisp 4-point glowing star/cross accents (+) on structure corners
+- Angled volumetric diagonal light shafts cutting through the dark space
+- Deep atmospheric dark circular-cluster background + faint concentric gears
+- Glowing floating star-saws with wide safe clearance & radiant bloom
+- Thin glowing floor & ceiling mist strips hugging screen edges
+- ZERO solid hitboxes in decoration (ID 211 / 503 / 505 only!)
 """
 
 import base64
 import gzip
 import html
-import math
 import random
 from pathlib import Path
 
@@ -53,6 +53,7 @@ class GDBuilder:
 
 
 def build_color_header() -> str:
+    """Sleek dark obsidian + charcoal + cool silver-white neon palette."""
     def ch(cid, r, g, b, blending=0, opacity=1.0):
         return (
             f"1_{r}_2_{g}_3_{b}_4_-1_5_{blending}_6_{cid}"
@@ -60,23 +61,23 @@ def build_color_header() -> str:
         )
 
     channels = [
-        ch(1000, 8, 8, 10),                # BG: deep obsidian
-        ch(1001, 5, 5, 7),                 # Ground: near-black
-        ch(1002, 245, 245, 250),           # Line: crisp white
+        ch(1000, 6, 6, 9),                 # BG: deep obsidian black
+        ch(1001, 4, 4, 6),                 # Ground: near-black
+        ch(1002, 235, 238, 245),           # Line: crisp cool white
         ch(1003, 255, 255, 255, 1, 0.90),  # 3DL: additive white
-        ch(1004, 245, 245, 250),           # Obj: white
+        ch(1004, 240, 242, 248),           # Obj: white
         ch(1005, 255, 255, 255),           # Player 1
-        ch(1006, 175, 175, 182),           # Player 2
-        ch(1, 18, 18, 20),                 # Ch 1: primary dark wall fill
-        ch(2, 42, 42, 46),                 # Ch 2: dark-mid gray recessed slab
-        ch(3, 84, 84, 92),                 # Ch 3: mid-gray girder/patchwork
-        ch(4, 215, 215, 224),              # Ch 4: bright silver outline
-        ch(5, 255, 255, 255, 1, 0.14),     # Ch 5: soft additive outer bloom
+        ch(1006, 170, 175, 185),           # Player 2
+        ch(1, 16, 16, 22),                 # Ch 1: primary dark block fill
+        ch(2, 34, 34, 44),                 # Ch 2: dark slate inner band
+        ch(3, 72, 74, 88),                 # Ch 3: mid slate metallic accent
+        ch(4, 210, 214, 226),              # Ch 4: crisp silver-white outline
+        ch(5, 210, 216, 235, 1, 0.14),     # Ch 5: soft cool-white outer bloom (additive)
         ch(6, 255, 255, 255, 1, 0.96),     # Ch 6: blazing white core (additive)
-        ch(7, 4, 4, 6, 0, 1.0),            # Ch 7: pure black spike/shadow
-        ch(8, 128, 128, 136, 0, 0.42),     # Ch 8: translucent gray 3D / bg
-        ch(9, 255, 255, 255, 1, 0.48),     # Ch 9: crisp neon edge glow (additive)
-        ch(10, 165, 165, 174, 0, 0.72),    # Ch 10: metallic highlight
+        ch(7, 3, 3, 5, 0, 1.0),            # Ch 7: pure black cutout/shadow
+        ch(8, 28, 28, 38, 0, 0.55),        # Ch 8: dark bg circle/gear cluster
+        ch(9, 230, 235, 250, 1, 0.45),     # Ch 9: medium neon edge glow (additive)
+        ch(10, 145, 150, 168, 0, 0.72),    # Ch 10: diagonal sheen stripe
     ]
     return "|".join(channels) + "|"
 
@@ -86,10 +87,10 @@ def pos(col: float, row: float):
 
 
 def build_level() -> str:
-    rng = random.Random(42)  # Deterministic, clean, reproducible design
+    rng = random.Random(77)
     b = GDBuilder()
 
-    # Open directly as Ship (kA2=1) at 1x speed (kA4=1) matching reference photo
+    # Open straight into Ship (kA2=1) at 1x speed (kA4=1) matching im.png
     color_header = build_color_header()
     header = (
         f"kS38,{color_header}"
@@ -97,24 +98,20 @@ def build_level() -> str:
         ",kS39,0,kA2,1,kA3,0,kA8,0,kA4,1,kA9,0,kA10,0,kA11,0"
     )
 
-    b.add(1006, 0, 300, _51=1000, _45=0.05, _46=0.05, _47=0.35, _7=38, _8=38, _9=42)
+    b.add(1006, 0, 300, _51=1000, _45=0.05, _46=0.05, _47=0.35, _7=32, _8=32, _9=42)
 
-    solid_blocks = []      # (col, row, kind)
-    neon_edges = []        # (col, row, rot)
-    bay_centers = []       # col center of each framed industrial bay
-    pillar_positions = []  # (col, row)
-    spotlight_cols = []    # col
-    blocks_3d = []         # (col, row)
-    saw_positions = []     # (col, row, scale)
-    chevron_positions = [] # (col, row)
+    structures = []   # (c0, c1, r0, r1, is_top)
+    star_saws = []    # (col, row, scale)
+    bg_gears = []     # (col, row, scale)
+    blocks_3d = []    # (col, row)
     pulse_cols = []
 
-    def solid(col, row, kind="fill", neon_rot=None):
-        x, y = pos(col, row)
-        b.add(1, x, y, _21=1, _22=4, _24=1, _25=1)
-        solid_blocks.append((col, row, kind))
-        if neon_rot is not None:
-            neon_edges.append((col, row, neon_rot))
+    def solid_rect(c0, c1, r0, r1, is_top=True):
+        for c in range(c0, c1 + 1):
+            for r in range(r0, r1 + 1):
+                x, y = pos(c, r)
+                b.add(1, x, y, _21=1, _22=4, _24=1, _25=1)
+        structures.append((c0, c1, r0, r1, is_top))
 
     def solid_3d(col, row):
         x, y = pos(col, row)
@@ -124,84 +121,72 @@ def build_level() -> str:
     def spike(col, row, flip_y=False, small=False):
         x, y = pos(col, row)
         sid = 103 if small else 8
-        props = {"_21": 7, "_22": 4, "_24": 3, "_25": 4}
+        props = {"_21": 4, "_22": 6, "_24": 3, "_25": 4}
         if flip_y:
             props["_5"] = 1
         b.add(sid, x, y, **props)
-
-    def orb(col, row, oid=36):
-        x, y = pos(col, row)
-        b.add(oid, x, y, _24=5, _25=6, _36=1)
-
-    def pad(col, row, pid=35):
-        x, y = pos(col, row)
-        b.add(pid, x, y - 12, _24=5, _25=5)
 
     def portal(col, row, pid):
         x, y = pos(col, row)
         b.add(pid, x, y, _24=5, _25=7)
 
     # =========================================================================
-    # PHASE 1: GAMEPLAY LAYOUT (strictly left-to-right, 100% playable)
+    # PHASE 1: PLAYABLE ASYMMETRIC LAYOUT (exact silhouette style of im.png!)
     # =========================================================================
 
-    # --- Section 1: Iconic Monochrome Industrial Ship Bays (col 0..96) ---
-    # Floor row 1 (spikes row 2), Ceiling row 7 (spikes row 6) -> ~3.5-block gap
-    for c in range(0, 96):
-        solid(c, 1, "edge", neon_rot=0)
-        solid(c, 0, "fill")
-        solid(c, -1, "fill")
+    # Floor & ceiling thin glowing mist borders across the level
+    for c in range(0, 140):
+        x, _ = pos(c, 0)
+        b.add(503, x, 2.0, _21=9, _24=3, _25=12, _32=1.4, _6=0, _64=1)
+        b.add(503, x, 10.5 * G, _21=9, _24=3, _25=12, _32=1.4, _6=180, _64=1)
 
-        solid(c, 7, "edge", neon_rot=180)
-        solid(c, 8, "fill")
-        solid(c, 9, "fill")
-        solid(c, 10, "fill")
-        solid(c, 11, "fill")
+    # --- Section 1: Dark Modern Glow Ship (col 0..92) ---
+    # Asymmetric hanging ceiling & rising floor structures with HUGE open flight space
+    layout_structs = [
+        # (c0, c1, r0, r1, is_top)
+        (2, 5, 0, 3, False),
+        (11, 13, 7, 10, True),
+        (13, 15, 6, 10, True),
+        (21, 24, 8, 10, True),
+        (26, 29, 0, 3, False),
+        (35, 38, 7, 10, True),
+        (43, 46, 0, 2, False),
+        (49, 52, 6, 10, True),
+        (58, 61, 0, 3, False),
+        (65, 68, 7, 10, True),
+        (74, 78, 0, 2, False),
+        (82, 85, 7, 10, True),
+    ]
+    for c0, c1, r0, r1, is_top in layout_structs:
+        solid_rect(c0, c1, r0, r1, is_top)
+        pulse_cols.append((c0 + c1) // 2)
+        if is_top:
+            spike((c0 + c1) // 2, r0 - 1, flip_y=True)
+        else:
+            spike((c0 + c1) // 2, r1 + 1, flip_y=False)
 
-        # Leave first 3 cols clear for clean spawn
-        if 3 <= c <= 93 and c % 2 == 0:
-            spike(c, 2)
-            spike(c, 6, flip_y=True)
+    # Floating glowing star-saws suspended cleanly in open air (matching im.png!)
+    star_saws.extend([
+        (15, 3.2, 1.35),
+        (31, 6.2, 1.3),
+        (47, 3.8, 1.35),
+        (62, 6.2, 1.3),
+        (79, 5.2, 1.35),
+    ])
 
-    # Divide the ship corridor into 6 richly-detailed architectural bays (16 cols each)
-    for bay_start in range(0, 96, 16):
-        center = bay_start + 8
-        bay_centers.append(center)
-        spotlight_cols.append(center)
-        pulse_cols.append(center)
-        chevron_positions.append((bay_start + 2.5, 4.5))
-        chevron_positions.append((bay_start + 13.5, 4.5))
-        # Framed corner pillars flanking each bay
-        for pc in (bay_start + 1, bay_start + 15):
-            pillar_positions.extend([(pc, 7), (pc, 8), (pc, 9), (pc, 10)])
-            pillar_positions.extend([(pc, 1), (pc, 0)])
-        # Huge layered monochrome sawblades between bays (outside flight path!)
-        saw_positions.extend([
-            (bay_start, 8.8, 2.0),
-            (bay_start, 0.0, 1.85),
-        ])
+    # Background dark concentric gears & circles
+    bg_gears.extend([
+        (8, 8.2, 1.8), (18, 7.8, 1.4), (24, 1.6, 1.7),
+        (33, 2.2, 1.5), (41, 8.4, 1.7), (54, 2.0, 1.6),
+        (70, 8.0, 1.8), (86, 2.2, 1.7),
+    ])
 
-    # --- Section 2: Clean Open Wave Corridor (col 97..128) ---
-    portal(97, 4, 660)  # Wave portal
-    portal(98, 4, 202)  # 2x speed
-    pulse_cols.extend([104, 112, 120])
-    saw_positions.extend([(106, 4.5, 1.15), (118, 4.5, 1.15)])
+    # --- Section 2: 3D Isometric Monolith Ship Section (col 95..138) ---
+    portal(94, 5, 13)
+    portal(95, 5, 201)
+    pulse_cols.extend([102, 110, 118, 126, 134])
 
-    for c in range(100, 126):
-        solid(c, 1, "edge", neon_rot=0)
-        solid(c, 0, "fill")
-        solid(c, 7, "edge", neon_rot=180)
-        solid(c, 8, "fill")
-        if c % 5 == 0:
-            spike(c, 2, small=True)
-            spike(c, 6, flip_y=True, small=True)
-
-    # --- Section 3: 3D Isometric Monolith Ship Section (col 127..174) ---
-    portal(127, 4, 13)   # Ship portal
-    portal(128, 4, 201)  # 1x speed
-    pulse_cols.extend([134, 142, 150, 158, 166])
-
-    for i, c in enumerate(range(132, 168, 8)):
+    for i, c in enumerate(range(100, 134, 8)):
         if i % 2 == 0:
             for r in range(0, 3):
                 solid_3d(c, r)
@@ -209,107 +194,64 @@ def build_level() -> str:
             spike(c, 3)
             spike(c + 1, 3)
         else:
-            for r in range(6, 9):
+            for r in range(7, 10):
                 solid_3d(c, r)
                 solid_3d(c + 1, r)
-            spike(c, 5, flip_y=True)
-            spike(c + 1, 5, flip_y=True)
-
-    # --- Section 4: Fast Cube Finale (col 172..202) ---
-    portal(172, 4, 12)   # Cube portal
-    portal(173, 4, 202)  # 2x speed
-    pulse_cols.extend([178, 186, 194])
-    saw_positions.extend([(182, 5.5, 1.45), (192, 5.5, 1.45)])
-
-    spike(178, 0)
-    solid(182, 0, "edge", neon_rot=0)
-    solid(183, 0, "edge", neon_rot=0)
-    orb(185, 2, 36)
-    spike(185, 0)
-    spike(186, 0)
-    solid(189, 1, "edge", neon_rot=0)
-    solid(190, 1, "edge", neon_rot=0)
-    solid(189, 0, "fill")
-    solid(190, 0, "fill")
-    pad(191, 1, 35)
-    for c in range(194, 197):
-        spike(c, 0)
-    solid(198, 0, "edge", neon_rot=0)
-    solid(198, 1, "edge", neon_rot=0)
+            spike(c, 6, flip_y=True)
+            spike(c + 1, 6, flip_y=True)
 
     # =========================================================================
-    # PHASE 2: HIGH-DETAIL NON-SOLID BLOCK DESIGN (ID 211 only!)
+    # PHASE 2: MODERN GLOW BLOCK DESIGN (100% NON-SOLID ID 211 / 503 / 505!)
     # =========================================================================
-    solid_blocks.sort(key=lambda item: (item[0], item[1]))
-    for col, row, kind in solid_blocks:
-        x, y = pos(col, row)
-        if kind == "edge":
-            # Multi-layered industrial edge block
-            b.add(211, x, y, _21=2, _24=3, _25=5, _32=0.90)
-            b.add(211, x, y, _21=1, _24=3, _25=6, _32=0.72)
-            b.add(211, x, y, _21=7, _24=3, _25=7, _32=0.46)
-            # Corner rivets
-            for dx, dy in ((-9, 9), (9, 9), (-9, -9), (9, -9)):
-                b.add(211, x + dx, y + dy, _21=4, _24=3, _25=8, _32=0.10)
-        else:
-            # Dense industrial recessed wall with layered patchwork
-            ch = 2 if (col + row) % 2 == 0 else 1
-            b.add(211, x, y, _21=ch, _24=1, _25=3, _32=0.96)
-            # Subtle inner dark bevel
-            b.add(211, x, y, _21=7, _24=1, _25=4, _32=0.74)
-            # Scattered varied pixel squares for authentic industrial texture
-            if rng.random() < 0.72:
-                px = x + rng.uniform(-9, 9)
-                py = y + rng.uniform(-9, 9)
-                ps = rng.uniform(0.14, 0.42)
-                pch = rng.choice([2, 3, 10])
-                b.add(211, px, py, _21=pch, _24=1, _25=5, _32=ps)
-            if rng.random() < 0.45:
-                px = x + rng.uniform(-10, 10)
-                py = y + rng.uniform(-10, 10)
-                ps = rng.uniform(0.10, 0.24)
-                b.add(211, px, py, _21=4, _24=1, _25=6, _32=ps)
+    for c0, c1, r0, r1, is_top in structures:
+        cx_w = ((c0 + c1) * 0.5) * G + 15.0
+        cy_w = ((r0 + r1) * 0.5) * G + 15.0
+        w_blocks = c1 - c0 + 1
+        h_blocks = r1 - r0 + 1
 
-    # Heavy framed corner pillars flanking every bay
-    for pc, pr in pillar_positions:
-        x, y = pos(pc, pr)
-        b.add(211, x, y, _21=4, _24=3, _25=8, _32=0.98)
-        b.add(211, x, y, _21=2, _24=3, _25=9, _32=0.80)
-        b.add(211, x, y, _21=7, _24=3, _25=10, _32=0.52)
-        b.add(211, x, y, _21=3, _24=3, _25=11, _32=0.26)
+        # Huge soft glow halo around the entire floating structure
+        b.add(505, cx_w, cy_w, _21=5, _24=1, _25=1, _32=max(w_blocks, h_blocks) * 1.15, _64=1)
 
-    # =========================================================================
-    # PHASE 3: PAIRED GLOWING WHITE "EYES" & STEEL GIRDERS
-    # =========================================================================
-    for center in bay_centers:
-        # Horizontal steel girder bands above and below the eyes
-        for g_row in (8.05, 10.65):
-            for c in range(center - 6, center + 7):
-                x, y = pos(c, g_row)
-                b.add(211, x, y, _21=3, _24=3, _25=9, _32=0.95)
-                b.add(211, x, y, _21=1, _24=3, _25=10, _32=0.72)
-                # Diagonal X-brace inside girder
-                b.add(211, x, y, _21=10, _24=3, _25=11, _32=0.28, _6=45)
+        # Fill each block with dark modern slate layering
+        for c in range(c0, c1 + 1):
+            for r in range(r0, r1 + 1):
+                x, y = pos(c, r)
+                b.add(211, x, y, _21=2 if r == (r0 if is_top else r1) else 1, _24=3, _25=5, _32=0.92)
+                # Diagonal glossy specular sheen stripes on the inner band
+                if (c - c0 + r - r0) % 2 == 0:
+                    b.add(211, x, y, _21=10, _24=3, _25=6, _32=0.22, _6=45)
 
-        # Two iconic glowing white square eyes in every upper bay
-        for offset in (-2.5, 2.5):
-            ex, ey = pos(center + offset, 9.4)
-            b.add(505, ex, ey, _21=5, _24=3, _25=10, _32=2.8, _64=1)   # soft neon bloom
-            b.add(505, ex, ey, _21=9, _24=3, _25=11, _32=1.4, _64=1)   # bright inner bloom
-            b.add(211, ex, ey, _21=4, _24=3, _25=12, _32=1.35)         # silver outer frame
-            b.add(211, ex, ey, _21=2, _24=3, _25=13, _32=1.12)         # dark bezel
-            b.add(211, ex, ey, _21=7, _24=3, _25=14, _32=0.92)         # pure black inner
-            b.add(211, ex, ey, _21=6, _24=3, _25=15, _32=0.58)         # blazing white core
-            # Scattered glowing floating pixel squares around each eye
-            for _ in range(10):
-                dx = rng.uniform(-34, 34)
-                dy = rng.uniform(-26, 26)
-                if abs(dx) < 18 and abs(dy) < 18:
-                    continue
-                b.add(211, ex + dx, ey + dy, _21=rng.choice([3, 4, 10]), _24=3, _25=14, _32=rng.uniform(0.10, 0.24))
+        # Bright silver-white glowing edge strip along the corridor-facing side
+        edge_r = r0 if is_top else r1
+        rot = 180 if is_top else 0
+        y_off = -15.0 if is_top else 15.0
+        for c in range(c0, c1 + 1):
+            ex, ey = pos(c, edge_r)
+            b.add(503, ex, ey + y_off, _21=9, _24=3, _25=10, _32=1.35, _6=rot, _64=1)
+            b.add(503, ex, ey + y_off, _21=5, _24=3, _25=9, _32=2.6, _6=rot, _64=1)
+
+        # Recessed dark triangular/square cutout window band inside the structure
+        mid_r = r0 + 1 if is_top else r1 - 1
+        for c in range(c0, c1 + 1):
+            wx, wy = pos(c, mid_r)
+            b.add(211, wx, wy, _21=7, _24=3, _25=7, _32=0.62)
+            b.add(211, wx, wy, _21=4, _24=3, _25=8, _32=0.22, _6=45)
+
+        # Tiny glowing white corner dot accents (signature detail from im.png!)
+        dx_c = pos(c0, edge_r)[0]
+        dy_c = pos(c0, edge_r)[1]
+        for ox, oy, sc in ((6, 4, 0.14), (13, -3, 0.10), (3, -7, 0.12)):
+            b.add(211, dx_c + ox, dy_c + oy, _21=6, _24=3, _25=12, _32=sc)
+
+        # Crisp glowing 4-point cross/star accent (+) on the structure's outer corner
+        kx = pos(c0 if is_top else c1, edge_r)[0] + (-14 if is_top else 14)
+        ky = pos(c0 if is_top else c1, edge_r)[1] + (-12 if is_top else 12)
+        b.add(505, kx, ky, _21=9, _24=3, _25=12, _32=0.85, _64=1)
+        b.add(211, kx, ky, _21=6, _24=3, _25=13, _32=0.14, _6=15)
+        b.add(211, kx, ky, _21=6, _24=3, _25=13, _32=0.14, _6=105)
 
     # =========================================================================
-    # PHASE 4: 100% NON-SOLID 3D PERSPECTIVE EXTRUSION (ID 211 only!)
+    # PHASE 3: NON-SOLID 3D PERSPECTIVE EXTRUSION (ID 211 only!)
     # =========================================================================
     blocks_3d.sort(key=lambda item: (item[0], item[1]))
     for col, row in blocks_3d:
@@ -324,57 +266,48 @@ def build_level() -> str:
         b.add(211, x, y, _21=6, _24=3, _25=13, _32=0.22)
 
     # =========================================================================
-    # PHASE 5: REAL 3-LAYER ADDITIVE NEON GLOW & SPOTLIGHT BEAMS
+    # PHASE 4: FLOATING GLOWING STAR-SAWS & DIAGONAL VOLUMETRIC LIGHT SHAFTS
     # =========================================================================
-    neon_edges.sort(key=lambda item: (item[0], item[1]))
-    for col, row, rot in neon_edges:
-        x, y = pos(col, row)
-        y_off = 15.0 if rot == 0 else -15.0
-        b.add(503, x, y + y_off, _21=5, _24=3, _25=12, _32=2.6, _6=rot, _64=1)
-        b.add(503, x, y + y_off, _21=9, _24=3, _25=13, _32=1.15, _6=rot, _64=1)
-
-    # Vertical white spotlight haze cutting through center of each bay
-    for sc in spotlight_cols:
-        x, _ = pos(sc, 0)
-        for ry in (2.5, 3.8, 4.5, 5.2, 6.5):
-            b.add(505, x, ry * G, _21=5, _24=-1, _25=3, _32=4.2, _64=1)
-        b.add(505, x, 4.5 * G, _21=9, _24=-1, _25=4, _32=2.6, _64=1)
-        b.add(505, x, 4.5 * G, _21=6, _24=-1, _25=5, _32=1.1, _64=1)
-
-    # Crisp direction chevrons (>) inside the corridor
-    for col, row in chevron_positions:
-        x, y = pos(col, row)
-        b.add(211, x - 6, y + 10, _21=7, _24=-1, _25=5, _32=0.52, _6=45)
-        b.add(211, x - 6, y - 10, _21=7, _24=-1, _25=5, _32=0.52, _6=45)
-        b.add(211, x - 1, y, _21=4, _24=-1, _25=6, _32=0.30, _6=45)
+    for col, row, sc in star_saws:
+        sx, sy = pos(col, row)
+        # Huge radiant soft additive halo
+        b.add(505, sx, sy, _21=5, _24=-1, _25=1, _32=sc * 3.4, _64=1)
+        b.add(505, sx, sy, _21=9, _24=-1, _25=2, _32=sc * 1.8, _64=1)
+        # Diagonal volumetric light shaft cutting down-left through the dark air
+        for step in range(-3, 5):
+            b.add(505, sx + step * 18, sy + step * 34, _21=5, _24=-2, _25=1, _32=1.9, _64=1)
+        # Sharp glowing white star blade
+        b.add(88, sx, sy, _21=6, _24=-1, _25=3, _32=sc * 0.92, _64=1)
+        b.add(505, sx, sy, _21=6, _24=-1, _25=4, _32=sc * 0.72, _64=1)
 
     # =========================================================================
-    # PHASE 6: HUGE LAYERED SAWBLADES & PATCHWORK BACKGROUND
+    # PHASE 5: DARK ATMOSPHERIC BACKGROUND GEARS & CLUSTERED BUBBLES
     # =========================================================================
-    saw_positions.sort(key=lambda item: item[0])
-    for col, row, scale in saw_positions:
-        x, y = pos(col, row)
-        b.add(505, x, y, _21=5, _24=-2, _25=1, _32=scale * 2.1, _64=1)    # outer halo
-        b.add(186, x, y, _21=2, _24=-1, _25=1, _32=scale * 1.38, _64=1)   # outer dark gear
-        b.add(187, x, y, _21=3, _24=-1, _25=2, _32=scale * 1.12, _64=1)   # mid gray ring
-        b.add(88, x, y, _21=6, _24=-1, _25=3, _32=scale * 0.94, _64=1)    # white star blade
-        b.add(98, x, y, _21=7, _24=-1, _25=4, _32=scale * 0.44, _64=1)    # sharp black core
-        b.add(505, x, y, _21=9, _24=-1, _25=5, _32=scale * 0.65, _64=1)   # center bloom
+    for col, row, sc in bg_gears:
+        gx, gy = pos(col, row)
+        b.add(186, gx, gy, _21=8, _24=-3, _25=2, _32=sc * 1.1, _64=1)
+        b.add(98, gx, gy, _21=6, _24=-3, _25=3, _32=sc * 0.28, _64=1)
+        b.add(98, gx, gy, _21=7, _24=-3, _25=4, _32=sc * 0.16, _64=1)
 
-    # Diagonal patchwork monochrome background depth
-    for c in range(2, 198, 6):
-        b.add(211, c * G, 4.5 * G, _21=8, _24=-3, _25=1, _32=rng.uniform(1.8, 3.0), _6=45, _64=1)
-        b.add(211, (c + 3) * G, 7.8 * G, _21=2, _24=-3, _25=1, _32=rng.uniform(1.4, 2.2), _64=1)
+    # Organic dark circular/bubble background texture across the corridor
+    for c in range(0, 138, 3):
+        for r in range(1, 10, 2):
+            if rng.random() < 0.72:
+                bx, by = pos(c + rng.uniform(-0.8, 0.8), r + rng.uniform(-0.6, 0.6))
+                b.add(505, bx, by, _21=8, _24=-3, _25=1, _32=rng.uniform(1.1, 2.2), _64=1)
+            if rng.random() < 0.22:
+                px, py = pos(c + rng.uniform(-1.0, 1.0), r + rng.uniform(-0.8, 0.8))
+                b.add(211, px, py, _21=4, _24=-2, _25=2, _32=rng.uniform(0.10, 0.18), _64=1)
 
     # =========================================================================
-    # PHASE 7: BEAT PULSES & FINALE FADE
+    # PHASE 6: PULSES & FINALE FADE
     # =========================================================================
     for c in pulse_cols:
         x, _ = pos(c, 0)
-        b.add(1006, x, 330, _51=1000, _45=0.02, _46=0.04, _47=0.30, _7=65, _8=65, _9=72)
+        b.add(1006, x, 330, _51=1000, _45=0.02, _46=0.04, _47=0.30, _7=42, _8=44, _9=56)
         b.add(1006, x, 360, _51=4, _45=0.02, _46=0.02, _47=0.22, _7=255, _8=255, _9=255)
 
-    end_x, _ = pos(202, 0)
+    end_x, _ = pos(140, 0)
     b.add(899, end_x, 300, _23=1000, _7=0, _8=0, _9=0, _10=0.8)
 
     return f"{header};{b.raw()}"
@@ -418,11 +351,11 @@ def main():
     gmd = build_gmd(
         name="MONOLITH",
         author="Player",
-        description="High-detail monochrome neon industrial level with framed bays, glowing eyes, trusses, spotlights, layered saws, and a 3D section.",
+        description="Dark modern glow level inspired by sleek asymmetric glow design with glowing star-saws, diagonal light shafts, and non-solid 3D extrusion.",
         raw_level=raw,
     )
     (out_dir / "MONOLITH.gmd").write_text(gmd, encoding="utf-8")
-    print(f"Generated MONOLITH.gmd v4 ({len(gmd)} bytes, {obj_count} objects)")
+    print(f"Generated MONOLITH.gmd v5 ({len(gmd)} bytes, {obj_count} objects)")
 
 
 if __name__ == "__main__":

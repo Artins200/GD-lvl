@@ -256,8 +256,8 @@ def main():
         for dy in range(8):
             canvas.blend_px(x, 336 + dy, 255, 255, 255, 0.85 if dy in (3, 4) else 0.15, False)
 
-    # Bottom panel: 3D Perspective Section (cols 129..162)
-    render_slice(canvas, colors, objs, 129 * 30, 162 * 30, -15, 11 * 30, 344, 680)
+    # Bottom panel: 3D Perspective Section (cols 97..134)
+    render_slice(canvas, colors, objs, 97 * 30, 134 * 30, -15, 11 * 30, 344, 680)
 
     out = root / "preview.png"
     write_png(out, W, H, canvas.buf)
