@@ -336,9 +336,10 @@ def build_level() -> str:
     # Vertical white spotlight haze cutting through center of each bay
     for sc in spotlight_cols:
         x, _ = pos(sc, 0)
-        for ry in (3.0, 4.5, 6.0):
-            b.add(505, x, ry * G, _21=5, _24=-1, _25=3, _32=3.6, _64=1)
-        b.add(505, x, 4.5 * G, _21=9, _24=-1, _25=4, _32=1.8, _64=1)
+        for ry in (2.5, 3.8, 4.5, 5.2, 6.5):
+            b.add(505, x, ry * G, _21=5, _24=-1, _25=3, _32=4.2, _64=1)
+        b.add(505, x, 4.5 * G, _21=9, _24=-1, _25=4, _32=2.6, _64=1)
+        b.add(505, x, 4.5 * G, _21=6, _24=-1, _25=5, _32=1.1, _64=1)
 
     # Crisp direction chevrons (>) inside the corridor
     for col, row in chevron_positions:
