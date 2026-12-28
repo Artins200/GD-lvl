@@ -219,7 +219,7 @@ def render_slice(canvas: Canvas, colors, objs, x_min, x_max, y_min, y_max, vp_y0
         c2 = get_col(o.get(22, 4))
         half = 15.0 * s * sc
 
-        if oid == 1:
+        if oid in (1, 2, 83):
             canvas.rect(px, py, half, half, c1)
             canvas.border_rect(px, py, half, half, c2, 1)
         elif oid == 211:

@@ -133,12 +133,14 @@ def build_level() -> str:
         for c in range(c0, c1 + 1):
             for r in range(r0, r1 + 1):
                 x, y = pos(c, r)
-                b.add(1, x, y, _21=fill_ch, _22=4, _24=1, _25=1)
+                # Varied native GD block IDs (2 = grid block, 83 = bevel block)
+                bid = 2 if (c + r) % 2 == 0 else 83
+                b.add(bid, x, y, _21=fill_ch, _22=4, _24=1, _25=1)
         structures.append((c0, c1, r0, r1, is_top))
 
     def solid_3d(col, row):
         x, y = pos(col, row)
-        b.add(1, x, y, _21=1, _22=4, _24=3, _25=2)
+        b.add(83, x, y, _21=1, _22=4, _24=3, _25=2)
         blocks_3d.append((col, row))
 
     def spike(col, row, flip_y=False):
@@ -156,17 +158,17 @@ def build_level() -> str:
     # PHASE 1: PLAYABLE CARTOON LAYOUT (guaranteed >= 6 blocks open!)
     # =========================================================================
     layout_structs = [
-        (2, 5, 0, 3, False),
-        (11, 14, 7, 10, True),
-        (20, 23, 8, 10, True),
-        (26, 29, 0, 3, False),
-        (35, 38, 7, 10, True),
-        (43, 46, 0, 2, False),
-        (49, 52, 6, 10, True),
-        (58, 61, 0, 3, False),
-        (65, 68, 7, 10, True),
-        (74, 78, 0, 2, False),
-        (82, 85, 7, 10, True),
+        (10, 13, 0, 3, False),
+        (18, 21, 7, 10, True),
+        (26, 29, 8, 10, True),
+        (33, 36, 0, 3, False),
+        (42, 45, 7, 10, True),
+        (49, 52, 0, 2, False),
+        (56, 59, 6, 10, True),
+        (65, 68, 0, 3, False),
+        (72, 75, 7, 10, True),
+        (81, 85, 0, 2, False),
+        (88, 91, 7, 10, True),
     ]
     for c0, c1, r0, r1, is_top in layout_structs:
         solid_rect(c0, c1, r0, r1, is_top)
@@ -314,7 +316,8 @@ def main():
         raw_level=raw,
     )
     (out_dir / "MONOLITH.gmd").write_text(gmd, encoding="utf-8")
-    print(f"Generated MONOLITH.gmd v7 ({len(gmd)} bytes, {obj_count} objects)")
+    (out_dir / "MONOLITH.gdlvl").write_text(gmd, encoding="utf-8")
+    print(f"Generated MONOLITH.gdlvl & MONOLITH.gmd ({len(gmd)} bytes, {obj_count} objects)")
 
 
 if __name__ == "__main__":
