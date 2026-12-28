@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """
-MONOLITH v6 - Modern Dark-Indigo / Electric-Silver Glow Geometry Dash Level
+MONOLITH v7 - Bold Modern Cartoon Geometry Dash Level Generator
 
-Upgrades:
-- Sleek modern dark palette: deep void obsidian + midnight violet-indigo +
-  cool electric silver + crisp pure-white core highlights (additive blending).
-- Built-in `verify_playability()` check ensuring every column in the ship &
-  3D sections has >= 3.5 blocks of guaranteed clear flight space.
-- Layered nebula/aurora background depth, sweeping diagonal light shafts,
-  refined modern structures with diagonal sheen & dot matrices, floating
-  radiant star-saws, 4-point corner sparks, and clean non-solid 3D monoliths.
-- Natural creator build order (Layout -> Block Design -> 3D Extrusion ->
-  Star-Saws & Light Shafts -> Atmosphere/Background -> Pulses).
+Swaps out heavy dark glow for a crisp, hand-crafted cartoon aesthetic:
+- Deep twilight-teal cartoon sky with chunky flat white/cream drifting clouds
+- Bold warm coral-orange & sky-blue cartoon blocks with thick black outlines
+- Mint-green grass caps on floor islands
+- Playful glossy white top-left corner shine pills on blocks
+- Bright yellow cartoon spikes with crisp black outlines
+- Cheerful chunky yellow/orange spinning gears in the sky
+- Classic comic-book 3D drop-shadow extrusion (100% non-solid ID 211)
+- Automated playability check (guaranteed >= 6 blocks clear everywhere!)
 """
 
 import base64
@@ -49,7 +48,7 @@ class GDBuilder:
 
 
 def build_color_header() -> str:
-    """Modern dark obsidian + midnight violet-indigo + electric silver palette."""
+    """Crisp flat modern cartoon palette (bold colors, thick black outlines)."""
     def ch(cid, r, g, b, blending=0, opacity=1.0):
         return (
             f"1_{r}_2_{g}_3_{b}_4_-1_5_{blending}_6_{cid}"
@@ -57,24 +56,23 @@ def build_color_header() -> str:
         )
 
     channels = [
-        ch(1000, 7, 5, 16),                # BG: deep midnight obsidian-violet
-        ch(1001, 4, 3, 9),                 # Ground: near-black indigo
-        ch(1002, 220, 210, 255),           # Line: crisp lavender-white
-        ch(1003, 255, 255, 255, 1, 0.92),  # 3DL: additive white
-        ch(1004, 240, 236, 255),           # Obj: bright cool white
-        ch(1005, 255, 255, 255),           # Player 1
-        ch(1006, 175, 150, 255),           # Player 2
-        ch(1, 18, 12, 34),                 # Ch 1: primary dark indigo block fill
-        ch(2, 42, 24, 72),                 # Ch 2: rich dark violet inner band
-        ch(3, 92, 58, 148),                # Ch 3: mid violet metallic accent
-        ch(4, 215, 198, 255),              # Ch 4: silver-violet outline
-        ch(5, 155, 95, 255, 1, 0.16),      # Ch 5: soft violet outer bloom (additive)
-        ch(6, 255, 255, 255, 1, 0.98),     # Ch 6: blazing pure-white core (additive)
-        ch(7, 4, 3, 8, 0, 1.0),            # Ch 7: deep void cutout
-        ch(8, 34, 20, 58, 0, 0.55),        # Ch 8: atmospheric nebula / gear
-        ch(9, 205, 165, 255, 1, 0.48),     # Ch 9: crisp neon edge glow (additive)
-        ch(10, 170, 145, 230, 0, 0.76),    # Ch 10: diagonal specular sheen
-        ch(11, 255, 120, 220, 1, 0.22),    # Ch 11: subtle magenta rim bloom (additive)
+        ch(1000, 32, 54, 86),              # BG: twilight cartoon sky blue
+        ch(1001, 20, 35, 58),              # Ground: deep navy-blue
+        ch(1002, 255, 255, 255),           # Line: crisp white
+        ch(1003, 255, 255, 255),           # 3DL: white
+        ch(1004, 255, 255, 255),           # Obj: white
+        ch(1005, 255, 224, 96),            # Player 1: sunny yellow
+        ch(1006, 255, 112, 92),            # Player 2: coral
+        ch(1, 245, 118, 86),               # Ch 1: bold coral-orange block
+        ch(2, 68, 168, 224),               # Ch 2: bright cartoon sky block
+        ch(3, 86, 212, 138),               # Ch 3: mint-green grass cap
+        ch(4, 18, 18, 24),                 # Ch 4: thick cartoon black outline
+        ch(5, 255, 248, 232, 0, 0.92),     # Ch 5: chunky cream clouds
+        ch(6, 255, 255, 255, 0, 0.95),     # Ch 6: crisp glossy white shine
+        ch(7, 255, 212, 68),               # Ch 7: bright sunny yellow spike/gear
+        ch(8, 22, 36, 62, 0, 0.65),        # Ch 8: comic-book 3D drop shadow
+        ch(9, 255, 164, 72),               # Ch 9: warm tangerine accent
+        ch(10, 44, 78, 122, 0, 0.55),      # Ch 10: distant flat hill/cloud
     ]
     return "|".join(channels) + "|"
 
@@ -84,7 +82,6 @@ def pos(col: float, row: float):
 
 
 def verify_playability(structures, blocks_3d, max_col=138):
-    """Verify minimum vertical clearance (in blocks) at every column."""
     min_gap = 999
     worst_col = -1
     blocked = {c: set() for c in range(max_col)}
@@ -98,7 +95,6 @@ def verify_playability(structures, blocks_3d, max_col=138):
             blocked[c].add(r)
 
     for c in range(max_col):
-        # Find longest contiguous open run in rows 0..10
         best = 0
         cur = 0
         for r in range(0, 11):
@@ -116,7 +112,7 @@ def verify_playability(structures, blocks_3d, max_col=138):
 
 
 def build_level() -> str:
-    rng = random.Random(2026)
+    rng = random.Random(123)
     b = GDBuilder()
 
     color_header = build_color_header()
@@ -126,19 +122,18 @@ def build_level() -> str:
         ",kS39,0,kA2,1,kA3,0,kA8,0,kA4,1,kA9,0,kA10,0,kA11,0"
     )
 
-    b.add(1006, 0, 300, _51=1000, _45=0.05, _46=0.05, _47=0.35, _7=42, _8=26, _9=72)
-
     structures = []
-    star_saws = []
-    bg_gears = []
+    cartoon_gears = []
+    clouds = []
     blocks_3d = []
     pulse_cols = []
 
     def solid_rect(c0, c1, r0, r1, is_top=True):
+        fill_ch = 2 if is_top else 1
         for c in range(c0, c1 + 1):
             for r in range(r0, r1 + 1):
                 x, y = pos(c, r)
-                b.add(1, x, y, _21=1, _22=4, _24=1, _25=1)
+                b.add(1, x, y, _21=fill_ch, _22=4, _24=1, _25=1)
         structures.append((c0, c1, r0, r1, is_top))
 
     def solid_3d(col, row):
@@ -148,7 +143,7 @@ def build_level() -> str:
 
     def spike(col, row, flip_y=False):
         x, y = pos(col, row)
-        props = {"_21": 4, "_22": 6, "_24": 3, "_25": 4}
+        props = {"_21": 7, "_22": 4, "_24": 3, "_25": 4}
         if flip_y:
             props["_5"] = 1
         b.add(8, x, y, **props)
@@ -158,20 +153,12 @@ def build_level() -> str:
         b.add(pid, x, y, _24=5, _25=7)
 
     # =========================================================================
-    # PHASE 1: PLAYABLE MODERN LAYOUT (guaranteed >= 4 blocks open everywhere!)
+    # PHASE 1: PLAYABLE CARTOON LAYOUT (guaranteed >= 6 blocks open!)
     # =========================================================================
-    for c in range(0, 140):
-        x, _ = pos(c, 0)
-        b.add(503, x, 2.0, _21=9, _24=3, _25=12, _32=1.6, _6=0, _64=1)
-        b.add(503, x, 2.0, _21=11, _24=3, _25=11, _32=2.8, _6=0, _64=1)
-        b.add(503, x, 10.5 * G, _21=9, _24=3, _25=12, _32=1.6, _6=180, _64=1)
-        b.add(503, x, 10.5 * G, _21=11, _24=3, _25=11, _32=2.8, _6=180, _64=1)
-
     layout_structs = [
         (2, 5, 0, 3, False),
-        (11, 13, 7, 10, True),
-        (13, 15, 6, 10, True),
-        (21, 24, 8, 10, True),
+        (11, 14, 7, 10, True),
+        (20, 23, 8, 10, True),
         (26, 29, 0, 3, False),
         (35, 38, 7, 10, True),
         (43, 46, 0, 2, False),
@@ -189,19 +176,16 @@ def build_level() -> str:
         else:
             spike((c0 + c1) // 2, r1 + 1, flip_y=False)
 
-    star_saws.extend([
-        (15, 3.2, 1.45),
-        (31, 6.2, 1.35),
-        (47, 3.8, 1.45),
-        (62, 6.2, 1.35),
-        (79, 5.2, 1.45),
+    cartoon_gears.extend([
+        (15, 3.2, 1.35),
+        (31, 6.2, 1.3),
+        (47, 3.8, 1.35),
+        (62, 6.2, 1.3),
+        (79, 5.2, 1.35),
     ])
 
-    bg_gears.extend([
-        (8, 8.2, 1.9), (18, 7.8, 1.5), (24, 1.6, 1.8),
-        (33, 2.2, 1.6), (41, 8.4, 1.8), (54, 2.0, 1.7),
-        (70, 8.0, 1.9), (86, 2.2, 1.8),
-    ])
+    for c in range(4, 136, 10):
+        clouds.append((c, rng.uniform(2.5, 8.2), rng.uniform(0.9, 1.35)))
 
     portal(94, 5, 13)
     portal(95, 5, 201)
@@ -224,114 +208,66 @@ def build_level() -> str:
     verify_playability(structures, blocks_3d)
 
     # =========================================================================
-    # PHASE 2: MODERN LAYERED BLOCK DESIGN (100% NON-SOLID ID 211 / 503 / 505)
+    # PHASE 2: BOLD CARTOON BLOCK DESIGN (100% non-solid ID 211!)
     # =========================================================================
     for c0, c1, r0, r1, is_top in structures:
-        cx_w = ((c0 + c1) * 0.5) * G + 15.0
-        cy_w = ((r0 + r1) * 0.5) * G + 15.0
-        w_blocks = c1 - c0 + 1
-        h_blocks = r1 - r0 + 1
-
-        # Dual-tone violet + magenta soft bloom halo
-        b.add(505, cx_w, cy_w, _21=5, _24=1, _25=1, _32=max(w_blocks, h_blocks) * 1.4, _64=1)
-        b.add(505, cx_w, cy_w, _21=11, _24=1, _25=2, _32=max(w_blocks, h_blocks) * 0.9, _64=1)
+        # Comic-book flat drop shadow behind the entire block group
+        for c in range(c0, c1 + 1):
+            for r in range(r0, r1 + 1):
+                x, y = pos(c, r)
+                b.add(211, x + 5, y - 5, _21=8, _24=1, _25=0, _32=1.02)
 
         for c in range(c0, c1 + 1):
             for r in range(r0, r1 + 1):
                 x, y = pos(c, r)
-                is_edge = r == (r0 if is_top else r1)
-                b.add(211, x, y, _21=2 if is_edge else 1, _24=3, _25=5, _32=0.94)
-                # Sleek diagonal specular sheen stripe
-                if (c - c0 + r - r0) % 2 == 0:
-                    b.add(211, x, y, _21=10, _24=3, _25=6, _32=0.26, _6=45)
-                # Subtle micro dot-matrix accent
-                b.add(211, x - 7, y + 7, _21=4, _24=3, _25=7, _32=0.07)
-                b.add(211, x + 7, y - 7, _21=4, _24=3, _25=7, _32=0.07)
+                base_ch = 2 if is_top else 1
+                b.add(211, x, y, _21=base_ch, _24=3, _25=5, _32=0.92)
+                # Playful inner stripe / polka accent
+                if (c + r) % 2 == 0:
+                    b.add(211, x, y, _21=9 if not is_top else 5, _24=3, _25=6, _32=0.22, _6=45)
+                # Glossy white cartoon shine dot on top-left corner
+                b.add(211, x - 7, y + 7, _21=6, _24=3, _25=8, _32=0.14)
 
-        edge_r = r0 if is_top else r1
-        rot = 180 if is_top else 0
-        y_off = -15.0 if is_top else 15.0
-        for c in range(c0, c1 + 1):
-            ex, ey = pos(c, edge_r)
-            b.add(503, ex, ey + y_off, _21=9, _24=3, _25=10, _32=1.45, _6=rot, _64=1)
-            b.add(503, ex, ey + y_off, _21=11, _24=3, _25=9, _32=2.8, _6=rot, _64=1)
-
-        # Recessed cutout window band
-        mid_r = r0 + 1 if is_top else r1 - 1
-        for c in range(c0, c1 + 1):
-            wx, wy = pos(c, mid_r)
-            b.add(211, wx, wy, _21=7, _24=3, _25=7, _32=0.64)
-            b.add(211, wx, wy, _21=4, _24=3, _25=8, _32=0.22, _6=45)
-
-        # Glowing white corner dots
-        dx_c = pos(c0, edge_r)[0]
-        dy_c = pos(c0, edge_r)[1]
-        for ox, oy, sc in ((6, 4, 0.14), (13, -3, 0.10), (3, -7, 0.12)):
-            b.add(211, dx_c + ox, dy_c + oy, _21=6, _24=3, _25=12, _32=sc)
-
-        # Glowing 4-point corner spark (+)
-        kx = pos(c0 if is_top else c1, edge_r)[0] + (-14 if is_top else 14)
-        ky = pos(c0 if is_top else c1, edge_r)[1] + (-12 if is_top else 12)
-        b.add(505, kx, ky, _21=9, _24=3, _25=12, _32=0.95, _64=1)
-        b.add(211, kx, ky, _21=6, _24=3, _25=13, _32=0.14, _6=15)
-        b.add(211, kx, ky, _21=6, _24=3, _25=13, _32=0.14, _6=105)
+        # Mint-green grass / accent cap on the top edge of bottom islands
+        if not is_top:
+            for c in range(c0, c1 + 1):
+                gx, gy = pos(c, r1)
+                b.add(211, gx, gy + 11, _21=3, _24=3, _25=9, _32=0.96)
+                b.add(211, gx, gy + 11, _21=6, _24=3, _25=10, _32=0.14)
 
     # =========================================================================
-    # PHASE 3: NON-SOLID 3D PERSPECTIVE EXTRUSION (ID 211 only!)
+    # PHASE 3: COMIC-BOOK 3D DROP-SHADOW EXTRUSION (non-solid ID 211)
     # =========================================================================
     blocks_3d.sort(key=lambda item: (item[0], item[1]))
     for col, row in blocks_3d:
         x, y = pos(col, row)
-        for step in (1, 2, 3, 4):
-            ox = x + step * 7.5
-            oy = y + step * 7.5
-            ch = 3 if step == 1 else (2 if step == 2 else 1)
-            b.add(211, ox, oy, _21=ch, _24=1, _25=4 - step, _32=0.96, _64=1)
-        b.add(505, x, y, _21=5, _24=3, _25=11, _32=1.8, _64=1)
-        b.add(211, x, y, _21=7, _24=3, _25=12, _32=0.55)
-        b.add(211, x, y, _21=6, _24=3, _25=13, _32=0.22)
+        for step in (1, 2, 3):
+            b.add(211, x + step * 7, y + step * 7, _21=8 if step > 1 else 9, _24=1, _25=3 - step, _32=0.96)
+        b.add(211, x, y, _21=1, _24=3, _25=5, _32=0.94)
+        b.add(211, x, y, _21=7, _24=3, _25=6, _32=0.45)
+        b.add(211, x - 5, y + 5, _21=6, _24=3, _25=7, _32=0.16)
 
     # =========================================================================
-    # PHASE 4: FLOATING STAR-SAWS & DIAGONAL VOLUMETRIC LIGHT SHAFTS
+    # PHASE 4: PLAYFUL CHUNKY CARTOON GEARS & CLOUDS
     # =========================================================================
-    for col, row, sc in star_saws:
-        sx, sy = pos(col, row)
-        b.add(505, sx, sy, _21=11, _24=-1, _25=1, _32=sc * 3.8, _64=1)
-        b.add(505, sx, sy, _21=9, _24=-1, _25=2, _32=sc * 2.0, _64=1)
-        for step in range(-4, 6):
-            b.add(505, sx + step * 18, sy + step * 34, _21=5, _24=-2, _25=1, _32=2.2, _64=1)
-        b.add(88, sx, sy, _21=6, _24=-1, _25=3, _32=sc * 0.94, _64=1)
-        b.add(505, sx, sy, _21=6, _24=-1, _25=4, _32=sc * 0.78, _64=1)
-
-    # =========================================================================
-    # PHASE 5: DEEP NEBULA / AURORA BACKGROUND & GEARS
-    # =========================================================================
-    for col, row, sc in bg_gears:
+    for col, row, sc in cartoon_gears:
         gx, gy = pos(col, row)
-        b.add(186, gx, gy, _21=8, _24=-3, _25=2, _32=sc * 1.15, _64=1)
-        b.add(98, gx, gy, _21=6, _24=-3, _25=3, _32=sc * 0.28, _64=1)
-        b.add(98, gx, gy, _21=7, _24=-3, _25=4, _32=sc * 0.16, _64=1)
+        b.add(186, gx, gy, _21=4, _24=-1, _25=1, _32=sc * 1.24, _64=1)  # bold black outline
+        b.add(186, gx, gy, _21=9, _24=-1, _25=2, _32=sc * 1.08, _64=1)  # orange outer gear
+        b.add(88, gx, gy, _21=7, _24=-1, _25=3, _32=sc * 0.78, _64=1)   # sunny yellow center
+        b.add(98, gx, gy, _21=6, _24=-1, _25=4, _32=sc * 0.34, _64=1)   # white inner button
 
-    for c in range(0, 138, 3):
-        for r in range(1, 10, 2):
-            if rng.random() < 0.78:
-                bx, by = pos(c + rng.uniform(-0.8, 0.8), r + rng.uniform(-0.6, 0.6))
-                ch = rng.choice([8, 5, 11])
-                b.add(505, bx, by, _21=ch, _24=-3, _25=1, _32=rng.uniform(1.3, 2.5), _64=1)
-            if rng.random() < 0.25:
-                px, py = pos(c + rng.uniform(-1.0, 1.0), r + rng.uniform(-0.8, 0.8))
-                b.add(211, px, py, _21=4, _24=-2, _25=2, _32=rng.uniform(0.10, 0.18), _64=1)
+    # Chunky flat drifting cartoon clouds (clusters of crisp overlapping blocks)
+    for col, row, sc in clouds:
+        cx, cy = pos(col, row)
+        b.add(211, cx, cy, _21=10, _24=-3, _25=1, _32=sc * 1.6, _64=1)
+        b.add(211, cx - 22 * sc, cy - 6 * sc, _21=10, _24=-3, _25=1, _32=sc * 1.1, _64=1)
+        b.add(211, cx + 22 * sc, cy - 6 * sc, _21=10, _24=-3, _25=1, _32=sc * 1.1, _64=1)
 
-    # =========================================================================
-    # PHASE 6: PULSES & FINALE FADE
-    # =========================================================================
+    # Gentle beat pulses
     for c in pulse_cols:
         x, _ = pos(c, 0)
-        b.add(1006, x, 330, _51=1000, _45=0.02, _46=0.04, _47=0.30, _7=48, _8=26, _9=86)
-        b.add(1006, x, 360, _51=4, _45=0.02, _46=0.02, _47=0.22, _7=255, _8=255, _9=255)
-
-    end_x, _ = pos(140, 0)
-    b.add(899, end_x, 300, _23=1000, _7=0, _8=0, _9=0, _10=0.8)
+        b.add(1006, x, 330, _51=1000, _45=0.04, _46=0.06, _47=0.30, _7=48, _8=78, _9=120)
 
     return f"{header};{b.raw()}"
 
@@ -374,11 +310,11 @@ def main():
     gmd = build_gmd(
         name="MONOLITH",
         author="Player",
-        description="Modern dark-indigo/violet neon glow level with verified playability, volumetric light shafts, glowing star-saws, and non-solid 3D monoliths.",
+        description="Bold modern cartoon style GD level with verified playability, drifting clouds, chunky gears, and comic-book 3D extrusion.",
         raw_level=raw,
     )
     (out_dir / "MONOLITH.gmd").write_text(gmd, encoding="utf-8")
-    print(f"Generated MONOLITH.gmd v6 ({len(gmd)} bytes, {obj_count} objects)")
+    print(f"Generated MONOLITH.gmd v7 ({len(gmd)} bytes, {obj_count} objects)")
 
 
 if __name__ == "__main__":
