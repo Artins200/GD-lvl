@@ -158,17 +158,17 @@ def build_level() -> str:
     # PHASE 1: PLAYABLE CARTOON LAYOUT (guaranteed >= 6 blocks open!)
     # =========================================================================
     layout_structs = [
-        (10, 13, 0, 3, False),
-        (18, 21, 7, 10, True),
-        (26, 29, 8, 10, True),
-        (33, 36, 0, 3, False),
-        (42, 45, 7, 10, True),
-        (49, 52, 0, 2, False),
-        (56, 59, 6, 10, True),
-        (65, 68, 0, 3, False),
-        (72, 75, 7, 10, True),
-        (81, 85, 0, 2, False),
-        (88, 91, 7, 10, True),
+        (14, 17, 0, 2, False),
+        (22, 25, 7, 10, True),
+        (30, 33, 8, 10, True),
+        (37, 40, 0, 2, False),
+        (46, 49, 7, 10, True),
+        (53, 56, 0, 2, False),
+        (60, 63, 7, 10, True),
+        (69, 72, 0, 2, False),
+        (76, 79, 7, 10, True),
+        (85, 89, 0, 2, False),
+        (92, 95, 7, 10, True),
     ]
     for c0, c1, r0, r1, is_top in layout_structs:
         solid_rect(c0, c1, r0, r1, is_top)
@@ -222,12 +222,7 @@ def build_level() -> str:
         for c in range(c0, c1 + 1):
             for r in range(r0, r1 + 1):
                 x, y = pos(c, r)
-                base_ch = 2 if is_top else 1
-                b.add(211, x, y, _21=base_ch, _24=3, _25=5, _32=0.92)
-                # Playful inner stripe / polka accent
-                if (c + r) % 2 == 0:
-                    b.add(211, x, y, _21=9 if not is_top else 5, _24=3, _25=6, _32=0.22, _6=45)
-                # Glossy white cartoon shine dot on top-left corner
+                # Leave native GD block texture (ID 2 / 83) visible; add only subtle corner shine
                 b.add(211, x - 7, y + 7, _21=6, _24=3, _25=8, _32=0.14)
 
         # Mint-green grass / accent cap on the top edge of bottom islands
